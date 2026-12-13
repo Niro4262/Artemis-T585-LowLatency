@@ -14,7 +14,7 @@ jobs:
 
     steps:
       - name: Checkout exact Artemis release
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ClassicOldSong/moonlight-android
           ref: cac4b55ad8b118bdfa95fade6df1af7b9fa174fa
@@ -22,19 +22,19 @@ jobs:
           submodules: recursive
 
       - name: Set up Java 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
-          cmdline-tools-version: 16.0
+          cmdline-tools-version: 14742923
+          packages: platform-tools
 
       - name: Install Android build components
         run: |
-          yes | sdkmanager --licenses
           sdkmanager --install \
             "platforms;android-36" \
             "build-tools;36.0.0" \
@@ -52,22 +52,24 @@ jobs:
           needle = 'videoFormat.setInteger("vendor.rtc-ext-dec-low-latency.enable", 1);'
 
           if s.count(needle) != 1:
-              raise SystemExit("ERROR: Expected Exynos decoder code was not found exactly once.")
+              raise SystemExit(
+                  "ERROR: Expected Exynos decoder code was not found exactly once."
+              )
 
           addition = '''
-                      // Experimental Exynos output queue tuning.
-                      // Only enabled on the first two configure attempts.
-                      if (tryNumber < 2) {
-                          safeSet(videoFormat, "vendor.rtc-ext-dec-output-queue-depth.value", 2);
-                          safeSet(videoFormat, "vendor.sec-dec-output.delay", 0);
-                      }
+                              // Experimental Exynos output queue tuning.
+                              // Only enabled on the first two configure attempts.
+                              if (tryNumber < 2) {
+                                  safeSet(videoFormat, "vendor.rtc-ext-dec-output-queue-depth.value", 2);
+                                  safeSet(videoFormat, "vendor.sec-dec-output.delay", 0);
+                              }
           '''
 
           p.write_text(s.replace(needle, needle + addition, 1))
           print("SUCCESS: Exynos queue parameters added.")
           PY
 
-      - name: Build separate test APK
+      - name: Build Artemis test APK
         working-directory: source
         run: |
           chmod +x gradlew
