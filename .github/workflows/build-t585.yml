@@ -22,16 +22,19 @@ jobs:
           submodules: recursive
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 16.0
 
       - name: Install Android build components
         run: |
+          yes | sdkmanager --licenses
           sdkmanager --install \
             "platforms;android-36" \
             "build-tools;36.0.0" \
@@ -54,7 +57,6 @@ jobs:
           addition = '''
                       // Experimental Exynos output queue tuning.
                       // Only enabled on the first two configure attempts.
-                      // Later attempts retain the existing low-latency fallback.
                       if (tryNumber < 2) {
                           safeSet(videoFormat, "vendor.rtc-ext-dec-output-queue-depth.value", 2);
                           safeSet(videoFormat, "vendor.sec-dec-output.delay", 0);
